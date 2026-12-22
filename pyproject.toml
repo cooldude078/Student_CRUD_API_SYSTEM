@@ -1,0 +1,21 @@
+[project]
+name = "fastapi-pratice"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "cooldude078", email = "deepakkushwaha00015@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.2",
+    "pydantic[email]>=2.14.4",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+fastapi-pratice = "fastapi_pratice:main"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
