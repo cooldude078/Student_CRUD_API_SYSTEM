@@ -31,9 +31,10 @@ def get_all_students():
     return load_data()
 
 #Return only one particular student
+#Path Parameters
 
 @app.get("/students/{student_id}")
-def get_one_student(student_id:str):
+def get_one_student(student_id:str=Path(...,description="ID of the Student",example=['S001'])):
     data = load_data()
 
     if student_id not in data:
@@ -43,6 +44,100 @@ def get_one_student(student_id:str):
             )
     return data[student_id]
 
+#Query Parameters 
+
+@app.get("/filter")
+def filter(course:str=Query(None,description="Course of the Student",examples="Python")):
+
+    data = load_data()
+
+    if course is None:
+        return data
+
+    filtered = {}
+
+    for students_id,info in data.items():
+        if info["course"].lower() == course.lower():
+            filtered[students_id] = info
+
+    return filtered
+
+#Sorting 
+SORT_FIELDS = ['name','age','marks']
+SORT_ORDER  = ["asc","desc"]
+
+
+@app.get("/sort")
+def sort(sort_by:str=Query(None,description="Sort by name,age,marks",example=["marks"]),
+         order:str=Query(None,description="Sort by Order like asc or desc",example=['asc'])):
+
+    if sort_by not in SORT_FIELDS:
+        raise HTTPException(
+            detail=f"select from {SORT_FIELDS} only",
+            status_code=404)
+
+    
+    if order not in SORT_ORDER:
+        raise HTTPException(
+            detail=f"Select form {order} Only",
+            status_code=404
+
+        )
+
+
+    students = []
+
+    data = load_data()
+
+    for student_id,info in data.items():
+        info["id"] = student_id
+        students.append(info)
+
+    reverse = (order == "desc")
+
+    sorted_students = sorted(students,key=lambda s: s[sort_by],reverse=reverse)
+
+
+
+    return sorted_students
+
+"Paginate"
+
+app.get("/paginate")
+def paginate(
+        page:int=Query(1,ge=1,description="Page you want to show "),
+        limit : int = Query(2,ge=1,le=100,description="How many students on one page (1 to 100)")
+        ):
+
+    data = load_data()
+
+    students =[]
+    for student_id,info in data.items:
+        info["id"] = student_id
+        students.append[info]
+
+    start = (page-1)*limit
+    end   = start+limit
+
+    page_student = students[start:end]
+
+    total_students = len(students)
+
+
+    return {
+           "page":page,
+           "limit" : limit,
+           "total_students" : total_students,
+           "students " : page_student
+             
+            
+            }
+
+
+    
+
+
+    
 
 # POST END Point 
 # Now let's create a data 
