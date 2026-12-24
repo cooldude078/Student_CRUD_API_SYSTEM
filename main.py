@@ -1,9 +1,18 @@
 from fastapi import FastAPI,HTTPException,Path,Query
-from pydantic import BaseModel,Field,EmailStr
+from pydantic import BaseModel,Field,EmailStr,computed_field,field_validator  
 from typing import Annotated
+from fastapi.middleware.cors import CORSMiddleware
 import json
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_headers=["*"],
+    allow_methods=["*"]
+)
+
 
 @app.get("/")
 def greet():
@@ -34,7 +43,7 @@ def get_all_students():
 #Path Parameters
 
 @app.get("/students/{student_id}")
-def get_one_student(student_id:str=Path(...,description="ID of the Student",example=['S001'])):
+def get_one_student(student_id:str=Path(...,description="ID of the Student",examples=['S001'])):
     data = load_data()
 
     if student_id not in data:
@@ -68,8 +77,8 @@ SORT_ORDER  = ["asc","desc"]
 
 
 @app.get("/sort")
-def sort(sort_by:str=Query(None,description="Sort by name,age,marks",example=["marks"]),
-         order:str=Query(None,description="Sort by Order like asc or desc",example=['asc'])):
+def sort(sort_by:str=Query("name",description="Sort by name,age,marks",examples=["marks"]),
+         order:str=Query("desc",description="Sort by Order like asc or desc",examples=['asc'])):
 
     if sort_by not in SORT_FIELDS:
         raise HTTPException(
@@ -103,7 +112,7 @@ def sort(sort_by:str=Query(None,description="Sort by name,age,marks",example=["m
 
 "Paginate"
 
-app.get("/paginate")
+@app.get("/paginate")
 def paginate(
         page:int=Query(1,ge=1,description="Page you want to show "),
         limit : int = Query(2,ge=1,le=100,description="How many students on one page (1 to 100)")
@@ -114,7 +123,7 @@ def paginate(
     students =[]
     for student_id,info in data.items:
         info["id"] = student_id
-        students.append[info]
+        students.append(info)
 
     start = (page-1)*limit
     end   = start+limit
@@ -128,16 +137,9 @@ def paginate(
            "page":page,
            "limit" : limit,
            "total_students" : total_students,
-           "students " : page_student
-             
-            
+           "students " : page_student       
             }
 
-
-    
-
-
-    
 
 # POST END Point 
 # Now let's create a data 
@@ -150,6 +152,35 @@ class CreateStudent(BaseModel):
     course : str = Field(...,description="Name of the Course")
     marks : int = Field(...,description="Marks of the Student")
     email : EmailStr = Field(...,description="Email of the Student")
+
+
+    #Custom rule : Name must be alpha and non-Numeric
+
+    @field_validator("name")
+    @classmethod
+    def check_name(cls,value):
+
+     if not value.replace(" ","").isalpha():
+         raise ValueError("Name should be only letters and spaces ")
+
+     return value.title()
+
+
+    @computed_field
+    @property
+    def grade(self) -> str:
+        if self.marks >= 90:
+            return "A+"
+        elif self.marks >= 80:
+            return "A"
+        elif self.marks >= 70:
+            return "B"
+        elif self.marks >= 60:
+            return "C"
+        else:
+            return "F"
+
+
 
 
 @app.post("/create",status_code=201)
@@ -203,7 +234,7 @@ def update_Student(student:UpdateStudent,
 
     student = CreateStudent(id=student_id,**existing_data)
 
-    data[student_id] = student.model_dump(exclude=["id"])
+    data[student_id] = student.model_dump(exclude=["id","grade"])
     save_data(data)
 
     return {"Message":"Student Update Successfully"}

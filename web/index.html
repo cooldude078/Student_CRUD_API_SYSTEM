@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Studently — Student Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">S</span>
+        <span>student<span class="brand-light">ly</span><small>MANAGEMENT PORTAL</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-link" href="#students"><span class="nav-icon">♙</span> Students</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><strong>Stay organised</strong><p>Manage student records in one simple workspace.</p></div>
+        <div class="profile"><div class="avatar">AD</div><div><strong>Administrator</strong><small>Workspace owner</small></div><span class="profile-dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="top-actions"><span class="status-dot"></span><span class="api-status" id="apiStatus">Connecting to API…</span><div class="top-avatar">AD</div></div>
+      </header>
+
+      <section class="page-wrap" id="overview">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR ACADEMIC WORKSPACE</div><h1>Good day, Admin <span class="wave">✦</span></h1><p class="subheading">Here’s what’s happening with your students today.</p></div>
+          <button class="primary-btn" id="addStudentBtn"><span>＋</span> Add student</button>
+        </div>
+
+        <section class="stats-grid">
+          <article class="stat-card stat-main"><div class="stat-top"><span>Total students</span><span class="stat-symbol">♙</span></div><div class="stat-number" id="totalStudents">—</div><div class="stat-foot"><span class="tiny-dot"></span> Registered in your database</div><div class="stat-decoration"></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Average marks</span><span class="stat-symbol purple">↗</span></div><div class="stat-number" id="averageMarks">—</div><div class="stat-foot">Across all student records</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Top performer</span><span class="stat-symbol gold">✧</span></div><div class="stat-number stat-name" id="topStudent">—</div><div class="stat-foot" id="topStudentMarks">Highest marks</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Courses</span><span class="stat-symbol green">▤</span></div><div class="stat-number" id="courseCount">—</div><div class="stat-foot">Unique learning tracks</div></article>
+        </section>
+
+        <section class="content-card" id="students">
+          <div class="section-heading"><div><div class="eyebrow">STUDENT DIRECTORY</div><h2>All students</h2><p>View, search and manage your student records.</p></div><button class="outline-btn" id="refreshBtn">↻ <span>Refresh</span></button></div>
+          <div class="toolbar">
+            <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search name, ID or email..." /></label>
+            <select id="courseFilter" aria-label="Filter by course"><option value="">All courses</option></select>
+            <select id="sortBy" aria-label="Sort students"><option value="">Sort by</option><option value="name">Name</option><option value="age">Age</option><option value="marks">Marks</option></select>
+            <select id="sortOrder" aria-label="Sort order"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>STUDENT</th><th>STUDENT ID</th><th>COURSE</th><th>AGE</th><th>MARKS</th><th>GRADE</th><th class="action-head">ACTIONS</th></tr></thead><tbody id="studentTable"><tr><td colspan="7" class="empty-state">Loading student records…</td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><span id="resultCount">Showing 0 students</span><div class="pagination"><button id="prevPage" aria-label="Previous page">←</button><span id="pageLabel">Page 1</span><button id="nextPage" aria-label="Next page">→</button></div></div>
+        </section>
+        <footer>© 2026 Studently <span>Built with FastAPI · HTML · CSS · JavaScript</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="studentModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><div class="eyebrow">STUDENT RECORD</div><h2 id="modalTitle">Add a student</h2><p>Fill in the details below to save the record.</p></div><button class="close-btn" id="closeModal" aria-label="Close">×</button></div>
+      <form id="studentForm">
+        <div class="form-grid">
+          <label class="field"><span>Student ID</span><input name="id" id="studentId" placeholder="e.g. S001" required /></label>
+          <label class="field"><span>Full name</span><input name="name" id="studentName" placeholder="Enter full name" minlength="2" required /></label>
+          <label class="field"><span>Age</span><input name="age" id="studentAge" type="number" min="1" max="100" placeholder="e.g. 21" required /></label>
+          <label class="field"><span>Course</span><input name="course" id="studentCourse" placeholder="e.g. Python" required /></label>
+          <label class="field"><span>Marks</span><input name="marks" id="studentMarks" type="number" min="0" max="100" placeholder="0–100" required /></label>
+          <label class="field"><span>Email address</span><input name="email" id="studentEmail" type="email" placeholder="student@example.com" required /></label>
+        </div>
+        <div class="form-note">Grade will be calculated automatically from the marks.</div>
+        <div class="modal-actions"><button type="button" class="outline-btn" id="cancelModal">Cancel</button><button type="submit" class="primary-btn" id="saveStudentBtn">Save student</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
